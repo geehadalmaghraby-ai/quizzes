@@ -1,60 +1,30 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>طلبات الدخول</title>
+<title>اللي دخلوا</title>
 <style>
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f4f6;margin:0;padding:18px;color:#111}
-h1{font-size:19px;margin:0 0 4px}
-.sub{color:#777;font-size:13px;margin:0 0 16px}
-.card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 18px rgba(0,0,0,.06)}
-.ph{direction:ltr;text-align:left;font-weight:700;font-size:16px}
-.st{font-size:12px;color:#888;margin-top:2px}
-button{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
-.ok{background:#177245;color:#fff;margin-left:6px}
-.no{background:#e8e8ec;color:#333}
+body{font-family:system-ui,-apple-system,Arial;background:#f4f4f6;margin:0;padding:18px;color:#111}
+h1{font-size:19px;margin:0 0 4px}.sub{color:#777;font-size:13px;margin:0 0 16px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.ph{font-weight:700;font-size:17px;direction:ltr;text-align:left}
 .pin{max-width:340px;margin:60px auto;text-align:center}
 .pin input{width:100%;box-sizing:border-box;padding:14px;border:1.5px solid #ddd;border-radius:12px;font-size:17px;text-align:center;margin-bottom:12px}
-.pin button{background:#111;color:#fff;width:100%;padding:14px}
+.pin button{background:#111;color:#fff;width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700}
 .empty{color:#888;text-align:center;margin-top:30px}
 </style></head>
 <body>
-<div id="app"><div class="pin"><h1>طلبات الدخول</h1><p class="sub">اكتبي الكلمة السرية</p><input id="p" type="password"><button id="go">دخول</button></div></div>
+<div id="app"><div class="pin"><h1>اللي دخلوا</h1><p class="sub">اكتبي الكلمة السرية</p><input id="p" type="password"><button id="go">دخول</button></div></div>
 <script>
 var API="https://keyvalue.immanuel.co/api/KeyVal", APPKEY="itt2cdzg", PIN="mokageehad";
-function gv(k,n){return fetch(API+"/GetValue/"+APPKEY+"/"+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(e){if(n<=1)throw e;return new Promise(function(s){setTimeout(s,800)}).then(function(){return gv(k,n-1)})});}
-function sv(k,v,n){return fetch(API+"/UpdateValue/"+APPKEY+"/"+encodeURIComponent(k)+"/"+encodeURIComponent(v),{method:"POST"}).then(function(r){if(!r.ok)throw 0;return 1;}).catch(function(e){if(n<=1)throw e;return new Promise(function(s){setTimeout(s,1200)}).then(function(){return sv(k,v,n-1)})});}
-function jget(k){return gv(k,3).then(function(v){try{return JSON.parse(String(v||"[]"))}catch(e){return []}});}
 document.getElementById("go").onclick=function(){
   if(document.getElementById("p").value.trim()!==PIN){alert("الكلمة غلط");return;}
-  document.getElementById("app").innerHTML='<h1>طلبات الدخول</h1><p class="sub">اضغطي قبول أو رفض</p><div id="list">جاري التحميل...</div>';
-  render();
+  document.getElementById("app").innerHTML='<h1>اللي دخلوا</h1><p class="sub">الأرقام اللي كتبت نفسها</p><div id="list">جاري التحميل...</div>';
+  fetch(API+"/GetValue/"+APPKEY+"/idx",{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){
+    var list=[]; try{ list=JSON.parse(String(v||"[]")); }catch(e){}
+    var el=document.getElementById("list");
+    if(!list.length){ el.innerHTML='<div class="empty">محدش دخل لسه</div>'; return; }
+    el.innerHTML=list.map(function(p){ return '<div class="card"><div class="ph">'+p+'</div></div>'; }).join("");
+  }).catch(function(){ document.getElementById("list").innerHTML='<div class="empty">في مشكلة في النت، جربي تحديث</div>'; });
 };
-function render(){
-  var list=document.getElementById("list");
-  jget("idx").then(function(codes){
-    if(!codes.length){list.innerHTML='<div class="empty">مفيش طلبات لسه</div>';return;}
-    var html="";
-    var chain=Promise.resolve();
-    codes.forEach(function(c){
-      chain=chain.then(function(){
-        return gv("u"+c.trim().toLowerCase(),2).then(function(v){
-          var s=String(v||"");
-          if(!s)return;
-          var phone=c, status=s.trim()||"pending";
-
-          html+='<div class="card"><div class="ph">'+phone+'</div><div><button class="ok" data-n="'+encodeURIComponent(phone)+'">قبول</button><button class="no" data-n="'+encodeURIComponent(phone)+'">رفض</button></div></div>';
-        }).catch(function(){});
-      });
-    });
-    chain.then(function(){
-      list.innerHTML=html||'<div class="empty">مفيش طلبات لسه</div>';
-      Array.prototype.forEach.call(list.querySelectorAll("button.ok"),function(b){ b.onclick=function(){ setStatus(decodeURIComponent(b.getAttribute("data-n")),"ok"); }; });
-      Array.prototype.forEach.call(list.querySelectorAll("button.no"),function(b){ b.onclick=function(){ setStatus(decodeURIComponent(b.getAttribute("data-n")),"no"); }; });
-    });
-  }).catch(function(){list.innerHTML='<div class="empty">في مشكلة في النت، جربي تحديث</div>';});
-}
-function setStatus(nm,st){
-  sv("u"+nm.trim().toLowerCase(),st,5).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
-}
 </script>
 </body></html>
