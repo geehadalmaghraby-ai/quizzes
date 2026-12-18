@@ -95,31 +95,58 @@
 <script src="code.js"></script>
 <script>
 (function(){
+  var API = "https://keyvalue.immanuel.co/api/KeyVal", APPKEY = "itt2cdzg";
   var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
   var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
   if(!CODES.length){ return; }
   document.documentElement.style.visibility = "hidden";
+  function unlock(){ try{ sessionStorage.setItem("qz_ok","1"); }catch(e){} location.reload(); }
+  function logPhone(p){
+    try{
+      fetch(API + "/GetValue/" + APPKEY + "/idx", {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : "[]"; })
+        .then(function(v){
+          var list = []; try{ list = JSON.parse(String(v || "[]")); }catch(e){}
+          if(list.indexOf(p) === -1){
+            list.push(p);
+            return fetch(API + "/UpdateValue/" + APPKEY + "/idx/" + encodeURIComponent(JSON.stringify(list)), {method:"POST"});
+          }
+        }).catch(function(){});
+    }catch(e){}
+  }
   function build(){
     var g = document.createElement("div");
     g.id = "qz-gate";
     g.setAttribute("dir","rtl");
-    g.innerHTML = '<div class="qz-box" id="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي رقم تليفونك الأول</p><input id="qz-ph" type="tel" inputmode="tel" autocomplete="off"><button id="qz-go">التالي</button><div class="err" id="qz-err"></div></div>';
     document.body.appendChild(g);
     document.documentElement.style.visibility = "visible";
-    var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");
-    function submit(){
-      var v = (inp.value || "").trim().toLowerCase();
-      if(CODES.indexOf(v) !== -1){
-        try{ sessionStorage.setItem("qz_ok","1"); }catch(e){}
-        location.reload();
-      } else {
-        err.textContent = "الكود غلط، جربي تاني";
-        inp.value = ""; inp.focus();
+    var box = g;
+    function askPhone(){
+      box.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي رقم تليفونك الأول</p><input id="qz-ph" type="tel" inputmode="tel" autocomplete="off"><button id="qz-go">التالي</button><div class="err" id="qz-err"></div></div>';
+      var i = box.querySelector("#qz-ph"), e = box.querySelector("#qz-err"), b = box.querySelector("#qz-go");
+      function go(){
+        var p = (i.value || "").replace(/[^0-9]/g, "");
+        if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
+        askCode(p);
       }
+      b.onclick = go;
+      i.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
+      setTimeout(function(){ try{ i.focus(); }catch(err){} }, 150);
     }
-    btn.addEventListener("click", submit);
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ submit(); } });
-    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 200);
+    function askCode(phone){
+      box.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي الكود اللي واخداه</p><input id="qz-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
+      var i = box.querySelector("#qz-in"), e = box.querySelector("#qz-err"), b = box.querySelector("#qz-go");
+      function go(){
+        var v = (i.value || "").trim().toLowerCase();
+        if(CODES.indexOf(v) === -1){ e.textContent = "الكود غلط، جربي تاني"; i.value = ""; i.focus(); return; }
+        logPhone(phone);
+        unlock();
+      }
+      b.onclick = go;
+      i.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
+      setTimeout(function(){ try{ i.focus(); }catch(err){} }, 150);
+    }
+    askPhone();
   }
   if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
 })();
