@@ -141,18 +141,18 @@
       if(CODES.indexOf(v) === -1){ fail("الكود غلط، جرب تاني"); return; }
       var dev = devId();
       btn.disabled = true; err.textContent = "بنراجع الكود...";
-      getVal("own" + dev, 3).then(function(own){
+      getVal("own" + dev, 4).then(function(own){
         var mine = String(own == null ? "" : own).trim().toLowerCase();
         if(mine && mine !== "free" && mine !== v){ fail("الموبايل ده مسجل بكود تاني، كل موبايل ليه كود واحد بس"); return; }
-        return getVal(v, 3).then(function(val){
+        return getVal(v, 4).then(function(val){
           var cur = String(val == null ? "" : val).trim();
           if(!cur || cur === "free" || cur.charAt(0) !== "f"){
-            return setVal(v, dev, 3).then(function(){ return setVal("own" + dev, v, 2).catch(function(){}); }).then(function(){ unlock(); });
+            return setVal(v, dev, 4).then(function(){ return setVal("own" + dev, v, 3).catch(function(){}); }).then(function(){ unlock(); });
           }
           if(cur === dev){ setVal("own" + dev, v, 2).catch(function(){}); unlock(); return; }
           fail("الكود ده مستخدم على موبايل تاني، كل كود لصاحبته بس");
         });
-      }).catch(function(){ unlock(); });
+      }).catch(function(){ fail("في مشكلة في النت، استني شوية وجربي تاني"); });
     }
     btn.addEventListener("click", submit);
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ submit(); } });
