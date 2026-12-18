@@ -103,7 +103,7 @@
     var g = document.createElement("div");
     g.id = "qz-gate";
     g.setAttribute("dir","rtl");
-    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي الكود اللي واخداه عشان تبدئي</p><input id="qz-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
+    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي اسمك والكود عشان تطلبي الانضمام</p><input id="qz-nm" type="text" placeholder="اسمك" autocomplete="off"><input id="qz-in" type="text" placeholder="الكود" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">انضمام</button><div class="err" id="qz-err"></div></div>';
     document.body.appendChild(g);
     document.documentElement.style.visibility = "visible";
     var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");

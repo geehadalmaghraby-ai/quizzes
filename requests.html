@@ -37,20 +37,24 @@ function render(){
     var chain=Promise.resolve();
     codes.forEach(function(c){
       chain=chain.then(function(){
-        return gv("req"+c,2).then(function(v){
+        return gv("u"+c.trim().toLowerCase(),2).then(function(v){
           var s=String(v||"");
           if(!s)return;
           var phone=c, status=s.trim()||"pending";
-          if(status==="ok"||status==="no"){return;}
-          html+='<div class="card"><div><div class="ph">'+phone+'</div><div class="st">'+status+'</div></div><div><button class="ok" onclick="setStatus(\''+phone+'\',\'ok\')">قبول</button><button class="no" onclick="setStatus(\''+phone+'\',\'no\')">رفض</button></div></div>';
+
+          html+='<div class="card"><div class="ph">'+phone+'</div><div><button class="ok" data-n="'+encodeURIComponent(phone)+'">قبول</button><button class="no" data-n="'+encodeURIComponent(phone)+'">رفض</button></div></div>';
         }).catch(function(){});
       });
     });
-    chain.then(function(){list.innerHTML=html||'<div class="empty">مفيش طلبات لسه</div>';});
+    chain.then(function(){
+      list.innerHTML=html||'<div class="empty">مفيش طلبات لسه</div>';
+      Array.prototype.forEach.call(list.querySelectorAll("button.ok"),function(b){ b.onclick=function(){ setStatus(decodeURIComponent(b.getAttribute("data-n")),"ok"); }; });
+      Array.prototype.forEach.call(list.querySelectorAll("button.no"),function(b){ b.onclick=function(){ setStatus(decodeURIComponent(b.getAttribute("data-n")),"no"); }; });
+    });
   }).catch(function(){list.innerHTML='<div class="empty">في مشكلة في النت، جربي تحديث</div>';});
 }
-function setStatus(phone,st){
-  sv("req"+phone,st,5).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
+function setStatus(nm,st){
+  sv("u"+nm.trim().toLowerCase(),st,5).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
 }
 </script>
 </body></html>
