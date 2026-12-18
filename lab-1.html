@@ -82,54 +82,7 @@
 </style>
 </head>
 <body>
-<style id="qz-gate-style">
-#qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,Arial;direction:rtl}
-#qz-gate .qz-box{background:#fff;border-radius:22px;padding:30px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
-#qz-gate h1{font-size:19px;margin:0 0 8px;color:#111;font-weight:700}
-#qz-gate p{font-size:14px;color:#6b6b70;margin:0 0 16px;line-height:1.7}
-#qz-gate input{width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #e2e2e6;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit}
-#qz-gate button{margin-top:12px;width:100%;padding:15px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:600;font-family:inherit}
-#qz-gate .err{color:#cc2b2b;font-size:13px;margin-top:10px;min-height:16px}
-</style>
-<script>
-(function(){
-  var API = "https://keyvalue.immanuel.co/api/KeyVal", APPKEY = "itt2cdzg";
-  try{ if(sessionStorage.getItem("qz_ok") === "1"){ return; } }catch(e){}
-  document.documentElement.style.visibility = "hidden";
-  function unlock(){ try{ sessionStorage.setItem("qz_ok","1"); }catch(e){} location.reload(); }
-  function logPhone(p){
-    try{
-      fetch(API + "/GetValue/" + APPKEY + "/idx", {cache:"no-store"})
-        .then(function(r){ return r.ok ? r.json() : "[]"; })
-        .then(function(v){
-          var list = []; try{ list = JSON.parse(String(v || "[]")); }catch(e){}
-          if(list.indexOf(p) === -1){
-            list.push(p);
-            return fetch(API + "/UpdateValue/" + APPKEY + "/idx/" + encodeURIComponent(JSON.stringify(list)), {method:"POST"});
-          }
-        }).catch(function(){});
-    }catch(e){}
-  }
-  function build(){
-    var g = document.createElement("div");
-    g.id = "qz-gate"; g.setAttribute("dir","rtl");
-    document.body.appendChild(g);
-    document.documentElement.style.visibility = "visible";
-    g.innerHTML = '<div class="qz-box"><h1>قبل ما تبدأي</h1><p>اكتبي رقم تليفونك</p><input id="qz-ph" type="tel" inputmode="tel" autocomplete="off"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
-    var i = g.querySelector("#qz-ph"), e = g.querySelector("#qz-err"), b = g.querySelector("#qz-go");
-    function go(){
-      var p = (i.value || "").replace(/[^0-9]/g, "");
-      if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
-      logPhone(p);
-      unlock();
-    }
-    b.onclick = go;
-    i.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
-    setTimeout(function(){ try{ i.focus(); }catch(err){} }, 150);
-  }
-  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
-})();
-</script>
+
 
 
 
