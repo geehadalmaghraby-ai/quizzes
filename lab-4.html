@@ -83,8 +83,8 @@
 </head>
 <body>
 <style id="qz-gate-style">
-#qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl;visibility:visible}
-#qz-gate .qz-box{background:#fff;border-radius:22px;padding:28px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
+#qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl}
+#qz-gate .qz-box{background:#fff;border-radius:22px;padding:30px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
 #qz-gate h1{font-size:19px;margin:0 0 8px;color:#111;font-weight:700}
 #qz-gate p{font-size:14px;color:#6b6b70;margin:0 0 16px;line-height:1.7}
 #qz-gate input{width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #e2e2e6;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit}
@@ -93,7 +93,92 @@
 #qz-gate .err{color:#cc2b2b;font-size:13px;margin-top:12px;min-height:18px;line-height:1.7}
 #qz-gate .okmsg{color:#177245;font-size:14px;margin-top:12px;line-height:1.7}
 </style>
-<script src="code.js"></script>
+<script>
+(function(){
+  var API = "https://keyvalue.immanuel.co/api/KeyVal";
+  var APPKEY = "itt2cdzg";
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function gv(k, n){
+    return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
+      .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
+      .catch(function(e){ if(n <= 1){ throw e; } return wait(900).then(function(){ return gv(k, n-1); }); });
+  }
+  function sv(k, v, n){
+    return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
+      .then(function(r){ if(!r.ok){ throw new Error("http"); } return true; })
+      .catch(function(e){ if(n <= 1){ throw e; } return wait(900).then(function(){ return sv(k, v, n-1); }); });
+  }
+  function jget(k){ return gv(k, 3).then(function(v){ try{ return JSON.parse(String(v || "[]")); }catch(e){ return []; } }); }
+  document.documentElement.style.visibility = "hidden";
+  function build(){
+    var g = document.createElement("div");
+    g.id = "qz-gate";
+    g.setAttribute("dir","rtl");
+    g.innerHTML = '<div class="qz-box" id="qz-inner"></div>';
+    document.body.appendChild(g);
+    document.documentElement.style.visibility = "visible";
+    var box = g.querySelector("#qz-inner");
+    function unlock(){ location.reload(); }
+    function askPhone(){
+      box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب لصاحبة الكويز، ولازم توافق الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
+      var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e"), b = box.querySelector("#qz-b2");
+      function go(){
+        var p = (inp.value || "").replace(/[^0-9+]/g, "");
+        if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
+        b.disabled = true; e.textContent = "بنبعت الطلب...";
+        sv("req" + p, "pending", 3).then(function(){
+          return jget("idx").then(function(list){
+            if(list.indexOf(p) === -1){ list.push(p); return sv("idx", JSON.stringify(list), 3); }
+          }).catch(function(){});
+        }).then(function(){ waiting(p); })
+          .catch(function(){ e.textContent = "في مشكلة في النت، جربي تاني"; b.disabled = false; });
+      }
+      b.onclick = go;
+      inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
+      setTimeout(function(){ try{ inp.focus(); }catch(err){} }, 200);
+    }
+    function checkPhone(p){
+      box.innerHTML = '<p>بنراجع...</p>';
+      gv("req" + p, 3).then(function(v){
+        var s = String(v == null ? "" : v).trim();
+        if(s === "ok"){ unlock(); return; }
+        if(s === "no"){ box.innerHTML = '<h1>معلش</h1><p class="err">طلبك اترفض.</p>'; return; }
+        if(s === "pending"){ waiting(p); return; }
+        askPhone();
+      }).catch(function(){ box.innerHTML = '<h1>في مشكلة في النت</h1><p>استني شوية وجربي تاني</p><button id="qz-r2">تحديث</button>'; box.querySelector("#qz-r2").onclick = function(){ build2(); }; });
+    }
+    function waiting(p){
+      box.innerHTML = '<h1>استني شوية</h1><p class="okmsg">طلبك اتبعت ✓ هستنى الموافقة، وبعدها اضغطي تحديث</p><button id="qz-r">تحديث</button>';
+      box.querySelector("#qz-r").onclick = function(){ checkPhone(p); };
+    }
+    function build2(){ askPhone(); }
+    var saved = null;
+    try{ saved = localStorage.getItem("qz_phone"); }catch(e){}
+    if(saved){ checkPhone(saved); }
+    else {
+      box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب لصاحبة الكويز، ولازم توافق الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
+      var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e"), b = box.querySelector("#qz-b2");
+      function go(){
+        var p = (inp.value || "").replace(/[^0-9+]/g, "");
+        if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
+        b.disabled = true; e.textContent = "بنبعت الطلب...";
+        try{ localStorage.setItem("qz_phone", p); }catch(err){}
+        sv("req" + p, "pending", 3).then(function(){
+          return jget("idx").then(function(list){
+            if(list.indexOf(p) === -1){ list.push(p); return sv("idx", JSON.stringify(list), 3); }
+          }).catch(function(){});
+        }).then(function(){ waiting(p); })
+          .catch(function(){ e.textContent = "في مشكلة في النت، جربي تاني"; b.disabled = false; });
+      }
+      b.onclick = go;
+      inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
+      setTimeout(function(){ try{ inp.focus(); }catch(err){} }, 200);
+    }
+  }
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
+})();
+</script>
+
 <script>
 (function(){
   var API = "https://keyvalue.immanuel.co/api/KeyVal";
