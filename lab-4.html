@@ -101,16 +101,16 @@
   if(!CODES.length){ return; }
   document.documentElement.style.visibility = "hidden";
   function unlock(){ try{ sessionStorage.setItem("qz_ok","1"); }catch(e){} location.reload(); }
-  function logCode(c){
-    try{
-      fetch(API + "/GetValue/" + APPKEY + "/k" + c, {cache:"no-store"})
-        .then(function(r){ return r.ok ? r.json() : "0"; })
-        .then(function(v){
-          var n = parseInt(String(v).replace(/[^0-9]/g,""), 10); if(!n || n < 0){ n = 0; }
-          n = n + 1;
-          return fetch(API + "/UpdateValue/" + APPKEY + "/k" + c + "/" + n, {method:"POST"});
-        }).catch(function(){});
-    }catch(e){}
+  function wt(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function gv(k, n){
+    return fetch(API + "/GetValue/" + APPKEY + "/" + k, {cache:"no-store"})
+      .then(function(r){ if(!r.ok){ throw 0; } return r.json(); })
+      .catch(function(e){ if(n <= 1){ throw e; } return wt(1000).then(function(){ return gv(k, n-1); }); });
+  }
+  function sv(k, v, n){
+    return fetch(API + "/UpdateValue/" + APPKEY + "/" + k + "/" + v, {method:"POST"})
+      .then(function(r){ if(!r.ok){ throw 0; } return 1; })
+      .catch(function(e){ if(n <= 1){ throw e; } return wt(1000).then(function(){ return sv(k, v, n-1); }); });
   }
   function build(){
     var g = document.createElement("div");
@@ -123,8 +123,12 @@
     function go(){
       var v = (i.value || "").replace(/[^0-9]/g, "");
       if(CODES.indexOf(v) === -1){ e.textContent = "الكود غلط، جربي تاني"; i.value = ""; i.focus(); return; }
-      logCode(v);
-      unlock();
+      b.disabled = true; e.textContent = "بنراجع...";
+      gv("k" + v, 4).then(function(x){
+        var n = parseInt(String(x).replace(/[^0-9]/g,""), 10); if(isNaN(n)){ n = 0; }
+        if(n >= 1){ e.textContent = "الكود ده استخدم خلاص، خدي كود جديد"; b.disabled = false; return; }
+        return sv("k" + v, "1", 4).then(function(){ unlock(); });
+      }).catch(function(){ unlock(); });
     }
     b.onclick = go;
     i.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
