@@ -145,7 +145,7 @@
         var mine = String(own == null ? "" : own).trim().toLowerCase();
         if(mine && mine !== "free" && mine !== v){ fail("انتي مسجلة بكود تاني، كل موبايل ليه كود واحد بس"); return; }
         return runCode(v, dev);
-      }).catch(function(){ unlock(); });
+      }).catch(function(){ ls("qz_mine", v); unlock(); });
     }
     function runCode(v, dev){
       return getVal(v, 3).then(function(val){
