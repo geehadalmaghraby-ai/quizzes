@@ -95,6 +95,86 @@
 <script src="code.js"></script>
 <script>
 (function(){
+  var API = "https://keyvalue.immanuel.co/api/KeyVal";
+  var APPKEY = "itt2cdzg";
+  var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
+  var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
+  if(!CODES.length){ return; }
+  var KEY = "qz_ok";
+  try{ if(sessionStorage.getItem(KEY) === "1"){ return; } }catch(e){}
+  function devId(){
+    var p = [];
+    try{ p.push(navigator.userAgent || ""); }catch(e){}
+    try{ p.push(navigator.platform || ""); }catch(e){}
+    try{ p.push(screen.width + "x" + screen.height + "x" + screen.colorDepth); }catch(e){}
+    try{ p.push(String(new Date().getTimezoneOffset())); }catch(e){}
+    try{ p.push(navigator.language || ""); }catch(e){}
+    var s = p.join("|"), h = 5381;
+    for(var i = 0; i < s.length; i++){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
+    return "d" + h.toString(36);
+  }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function getVal(k, n){
+    return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
+      .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
+      .catch(function(e){ if(n <= 1){ throw e; } return wait(1000).then(function(){ return getVal(k, n-1); }); });
+  }
+  function setVal(k, v, n){
+    return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
+      .then(function(r){ if(!r.ok){ throw new Error("http"); } return true; })
+      .catch(function(e){ if(n <= 1){ throw e; } return wait(1000).then(function(){ return setVal(k, v, n-1); }); });
+  }
+  document.documentElement.style.visibility = "hidden";
+  function build(){
+    var g = document.createElement("div");
+    g.id = "qz-gate";
+    g.setAttribute("dir","rtl");
+    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتب الكود اللي واخده عشان تبدأ</p><input id="qz-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
+    document.body.appendChild(g);
+    document.documentElement.style.visibility = "visible";
+    var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");
+    function unlock(){ try{ sessionStorage.setItem(KEY,"1"); }catch(e){} location.reload(); }
+    function fail(m){ err.textContent = m; inp.value = ""; inp.focus(); btn.disabled = false; }
+    function submit(){
+      var v = (inp.value || "").trim().toLowerCase();
+      if(!v){ fail("اكتب الكود الأول"); return; }
+      if(CODES.indexOf(v) === -1){ fail("الكود غلط، جرب تاني"); return; }
+      var dev = devId();
+      btn.disabled = true; err.textContent = "بنراجع الكود...";
+      getVal("own" + dev, 3).then(function(own){
+        var mine = String(own == null ? "" : own).trim().toLowerCase();
+        if(mine && mine !== "free" && mine !== v){ fail("الموبايل ده مسجل بكود تاني، كل موبايل ليه كود واحد بس"); return; }
+        return getVal(v, 3).then(function(val){
+          var cur = String(val == null ? "" : val).trim();
+          if(!cur || cur === "free" || cur.charAt(0) !== "d"){
+            return setVal(v, dev, 3).then(function(){ return setVal("own" + dev, v, 2).catch(function(){}); }).then(function(){ unlock(); });
+          }
+          if(cur === dev){ setVal("own" + dev, v, 2).catch(function(){}); unlock(); return; }
+          fail("الكود ده مستخدم على موبايل تاني، كل كود لصاحبته بس");
+        });
+      }).catch(function(){ unlock(); });
+    }
+    btn.addEventListener("click", submit);
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ submit(); } });
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 200);
+  }
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
+})();
+</script>
+
+<style id="qz-gate-style">
+#qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl;visibility:visible}
+#qz-gate .qz-box{background:#fff;border-radius:22px;padding:30px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
+#qz-gate h1{font-size:20px;margin:0 0 10px;color:#111;font-weight:700}
+#qz-gate p{font-size:14px;color:#6b6b70;margin:0 0 18px;line-height:1.6}
+#qz-gate input{width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #e2e2e6;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit}
+#qz-gate input:focus{border-color:#111}
+#qz-gate button{margin-top:14px;width:100%;padding:15px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:600;font-family:inherit}
+#qz-gate .err{color:#cc2b2b;font-size:13px;margin-top:12px;min-height:18px;line-height:1.6}
+</style>
+<script src="code.js"></script>
+<script>
+(function(){
   var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
   var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
   if(!CODES.length){ return; }
