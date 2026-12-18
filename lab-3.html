@@ -82,6 +82,51 @@
 </style>
 </head>
 <body>
+<style id="qz-gate-style">
+#qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl;visibility:visible}
+#qz-gate .qz-box{background:#fff;border-radius:22px;padding:30px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
+#qz-gate h1{font-size:20px;margin:0 0 10px;color:#111;font-weight:700}
+#qz-gate p{font-size:14px;color:#6b6b70;margin:0 0 18px;line-height:1.6}
+#qz-gate input{width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #e2e2e6;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit}
+#qz-gate input:focus{border-color:#111}
+#qz-gate button{margin-top:14px;width:100%;padding:15px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:600;font-family:inherit}
+#qz-gate .err{color:#cc2b2b;font-size:13px;margin-top:12px;min-height:18px}
+</style>
+<script src="code.js"></script>
+<script>
+(function(){
+  var CODE = (typeof window.ACCESS_CODE === "string") ? window.ACCESS_CODE.trim() : "";
+  if(!CODE){return;}
+  var KEY = "qz_ok";
+  try{ if(sessionStorage.getItem(KEY) === "1"){ return; } }catch(e){}
+  document.documentElement.style.visibility = "hidden";
+  function build(){
+    var g = document.createElement("div");
+    g.id = "qz-gate";
+    g.setAttribute("dir","rtl");
+    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتب الكود اللي واخده عشان تبدأ</p><input id="qz-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
+    document.body.appendChild(g);
+    document.documentElement.style.visibility = "visible";
+    var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");
+    function submit(){
+      var v = (inp.value || "").trim().toLowerCase();
+      if(v === CODE.toLowerCase()){
+        try{ sessionStorage.setItem(KEY,"1"); }catch(e){}
+        location.reload();
+      } else {
+        err.textContent = "الكود غلط، جرب تاني";
+        inp.value = "";
+        inp.focus();
+      }
+    }
+    btn.addEventListener("click", submit);
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ submit(); } });
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 200);
+  }
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
+})();
+</script>
+
 
 <div id="intro">
   <div class="in-wrap">
