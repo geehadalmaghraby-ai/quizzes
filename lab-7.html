@@ -101,7 +101,7 @@
   function gv(k, n){
     return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
       .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(900).then(function(){ return gv(k, n-1); }); });
+      .catch(function(e){ if(n <= 1){ throw e; } return wait(1500).then(function(){ return gv(k, n-1); }); });
   }
   function sv(k, v, n){
     return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
@@ -126,7 +126,7 @@
         var p = (inp.value || "").replace(/[^0-9]/g, "");
         if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
         b.disabled = true; e.textContent = "بنبعت الطلب...";
-        sv("req" + p, "pending", 3).then(function(){
+        sv("req" + p, "pending", 6).then(function(){
           return jget("idx").then(function(list){
             if(list.indexOf(p) === -1){ list.push(p); return sv("idx", JSON.stringify(list), 3); }
           }).catch(function(){});
@@ -139,7 +139,7 @@
     }
     function checkPhone(p){
       box.innerHTML = '<p>بنراجع...</p>';
-      gv("req" + p, 3).then(function(v){
+      gv("req" + p, 6).then(function(v){
         var s = String(v == null ? "" : v).trim();
         if(s === "ok"){ unlock(); return; }
         if(s === "no"){ box.innerHTML = '<h1>معلش</h1><p class="err">طلبك اترفض.</p>'; return; }
@@ -163,7 +163,7 @@
         if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
         b.disabled = true; e.textContent = "بنبعت الطلب...";
         try{ localStorage.setItem("qz_phone", p); }catch(err){}
-        sv("req" + p, "pending", 3).then(function(){
+        sv("req" + p, "pending", 6).then(function(){
           return jget("idx").then(function(list){
             if(list.indexOf(p) === -1){ list.push(p); return sv("idx", JSON.stringify(list), 3); }
           }).catch(function(){});
@@ -191,7 +191,7 @@
   function gv(k, n){
     return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
       .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(900).then(function(){ return gv(k, n-1); }); });
+      .catch(function(e){ if(n <= 1){ throw e; } return wait(1500).then(function(){ return gv(k, n-1); }); });
   }
   function sv(k, v, n){
     return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
