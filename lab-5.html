@@ -126,8 +126,8 @@
       if(CODES.indexOf(v) === -1){ e.textContent = "الكود غلط، جربي تاني"; i.value = ""; i.focus(); return; }
       b.disabled = true; e.textContent = "بنراجع...";
       gv("k" + v + "_" + QID, 4).then(function(x){
-        var n = parseInt(String(x).replace(/[^0-9]/g,""), 10); if(isNaN(n)){ n = 0; }
-        if(n >= 1){ e.textContent = "الكود ده استخدم خلاص في الكويز ده، خدي كود جديد"; b.disabled = false; return; }
+        var raw = String(x == null ? "" : x).trim();
+        if(raw === "1"){ e.textContent = "الكود ده استخدم خلاص في الكويز ده، خدي كود جديد"; b.disabled = false; return; }
         return sv("k" + v + "_" + QID, "1", 4).then(function(){ unlock(); });
       }).catch(function(){ unlock(); });
     }
