@@ -99,8 +99,20 @@
   var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
   var CODES = raw.map(function(c){ return String(c).trim(); }).filter(Boolean);
   if(!CODES.length){ return; }
-  document.documentElement.style.visibility = "hidden";
+  var QID = ((location.pathname.split("/").pop() || "q").replace(/[^a-z0-9]/gi, "")) || "q";
   function unlock(){ try{ sessionStorage.setItem("qz_ok","1"); }catch(e){} location.reload(); }
+  function fp(){
+    var p = [];
+    try{ p.push(navigator.userAgent || ""); }catch(e){}
+    try{ p.push(navigator.platform || ""); }catch(e){}
+    try{ p.push(screen.width + "x" + screen.height + "x" + screen.colorDepth); }catch(e){}
+    try{ p.push(String(new Date().getTimezoneOffset())); }catch(e){}
+    try{ p.push(navigator.language || ""); }catch(e){}
+    var s = p.join("|"), h = 5381;
+    for(var i = 0; i < s.length; i++){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
+    return h;
+  }
+  var MYCODE = CODES[fp() % CODES.length];
   function wt(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function gv(k, n){
     return fetch(API + "/GetValue/" + APPKEY + "/" + k, {cache:"no-store"})
@@ -112,28 +124,22 @@
       .then(function(r){ if(!r.ok){ throw 0; } return 1; })
       .catch(function(e){ if(n <= 1){ throw e; } return wt(1000).then(function(){ return sv(k, v, n-1); }); });
   }
-  var QID = ((location.pathname.split("/").pop() || "q").replace(/[^a-z0-9]/gi, "")) || "q";
+  document.documentElement.style.visibility = "hidden";
   function build(){
     var g = document.createElement("div");
-    g.id = "qz-gate";
-    g.setAttribute("dir","rtl");
+    g.id = "qz-gate"; g.setAttribute("dir","rtl");
     document.body.appendChild(g);
     document.documentElement.style.visibility = "visible";
-    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي الكود اللي واخداه</p><input id="qz-in" type="tel" inputmode="numeric" autocomplete="off"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
-    var i = g.querySelector("#qz-in"), e = g.querySelector("#qz-err"), b = g.querySelector("#qz-go");
-    function go(){
-      var v = (i.value || "").replace(/[^0-9]/g, "");
-      if(CODES.indexOf(v) === -1){ e.textContent = "الكود غلط، جربي تاني"; i.value = ""; i.focus(); return; }
+    g.innerHTML = '<div class="qz-box"><h1>كودك</h1><p>ده الكود الخاص بموبايلك، استخدميه مرة واحدة في كل كويز</p><div style="font-size:34px;font-weight:800;letter-spacing:4px;margin:6px 0 18px">' + MYCODE + '</div><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
+    var e = g.querySelector("#qz-err"), b = g.querySelector("#qz-go");
+    b.onclick = function(){
       b.disabled = true; e.textContent = "بنراجع...";
-      gv("k" + v + "_" + QID, 4).then(function(x){
-        var raw = String(x == null ? "" : x).trim();
-        if(raw === "1"){ e.textContent = "الكود ده استخدم خلاص في الكويز ده، خدي كود جديد"; b.disabled = false; return; }
-        return sv("k" + v + "_" + QID, "1", 4).then(function(){ unlock(); });
+      gv("k" + MYCODE + "_" + QID, 4).then(function(x){
+        var r = String(x == null ? "" : x).trim();
+        if(r === "1"){ e.textContent = "الكود ده استخدم خلاص في الكويز ده"; b.disabled = false; return; }
+        return sv("k" + MYCODE + "_" + QID, "1", 4).then(function(){ unlock(); });
       }).catch(function(){ unlock(); });
-    }
-    b.onclick = go;
-    i.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
-    setTimeout(function(){ try{ i.focus(); }catch(err){} }, 150);
+    };
   }
   if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
 })();
