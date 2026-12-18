@@ -85,265 +85,6 @@
 <style id="qz-gate-style">
 #qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl}
 #qz-gate .qz-box{background:#fff;border-radius:22px;padding:30px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
-#qz-gate h1{font-size:19px;margin:0 0 8px;color:#111;font-weight:700}
-#qz-gate p{font-size:14px;color:#6b6b70;margin:0 0 16px;line-height:1.7}
-#qz-gate input{width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #e2e2e6;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit}
-#qz-gate input:focus{border-color:#111}
-#qz-gate button{margin-top:12px;width:100%;padding:15px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:600;font-family:inherit}
-#qz-gate .err{color:#cc2b2b;font-size:13px;margin-top:12px;min-height:18px;line-height:1.7}
-#qz-gate .okmsg{color:#177245;font-size:14px;margin-top:12px;line-height:1.7}
-</style>
-<script>
-(function(){
-  var API = "https://keyvalue.immanuel.co/api/KeyVal";
-  var APPKEY = "itt2cdzg";
-  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  function gv(k, n){
-    return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
-      .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(1500).then(function(){ return gv(k, n-1); }); });
-  }
-  function sv(k, v, n){
-    return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
-      .then(function(r){ if(!r.ok){ throw new Error("http"); } return true; })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(900).then(function(){ return sv(k, v, n-1); }); });
-  }
-  function jget(k){ return gv(k, 3).then(function(v){ try{ return JSON.parse(String(v || "[]")); }catch(e){ return []; } }); }
-  document.documentElement.style.visibility = "hidden";
-  function build(){
-    var g = document.createElement("div");
-    g.id = "qz-gate";
-    g.setAttribute("dir","rtl");
-    g.innerHTML = '<div class="qz-box" id="qz-inner"></div>';
-    document.body.appendChild(g);
-    document.documentElement.style.visibility = "visible";
-    var box = g.querySelector("#qz-inner");
-    function unlock(){ location.reload(); }
-    function askPhone(){
-      box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب لصاحبة الكويز، ولازم توافق الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
-      var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e"), b = box.querySelector("#qz-b2");
-      function go(){
-        var p = (inp.value || "").replace(/[^0-9]/g, "");
-        if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
-        b.disabled = true; e.textContent = "بنبعت الطلب...";
-        sv("req" + p, "pending", 6).then(function(){
-          return jget("idx").then(function(list){
-            if(list.indexOf(p) === -1){ list.push(p); return sv("idx", JSON.stringify(list), 3); }
-          }).catch(function(){});
-        }).then(function(){ waiting(p); })
-          .catch(function(){ e.textContent = "في مشكلة في النت، جربي تاني"; b.disabled = false; });
-      }
-      b.onclick = go;
-      inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
-      setTimeout(function(){ try{ inp.focus(); }catch(err){} }, 200);
-    }
-    function checkPhone(p){
-      box.innerHTML = '<p>بنراجع...</p>';
-      gv("req" + p, 6).then(function(v){
-        var s = String(v == null ? "" : v).trim();
-        if(s === "ok"){ unlock(); return; }
-        if(s === "no"){ box.innerHTML = '<h1>معلش</h1><p class="err">طلبك اترفض.</p>'; return; }
-        if(s === "pending"){ waiting(p); return; }
-        askPhone();
-      }).catch(function(){ box.innerHTML = '<h1>في مشكلة في النت</h1><p>استني شوية وجربي تاني</p><button id="qz-r2">تحديث</button>'; box.querySelector("#qz-r2").onclick = function(){ build2(); }; });
-    }
-    function waiting(p){
-      box.innerHTML = '<h1>استني شوية</h1><p class="okmsg">طلبك اتبعت ✓ هستنى الموافقة، وبعدها اضغطي تحديث</p><button id="qz-r">تحديث</button>';
-      box.querySelector("#qz-r").onclick = function(){ checkPhone(p); };
-    }
-    function build2(){ askPhone(); }
-    var saved = null;
-    try{ saved = localStorage.getItem("qz_phone"); }catch(e){}
-    if(saved){ checkPhone(saved); }
-    else {
-      box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب لصاحبة الكويز، ولازم توافق الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
-      var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e"), b = box.querySelector("#qz-b2");
-      function go(){
-        var p = (inp.value || "").replace(/[^0-9]/g, "");
-        if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
-        b.disabled = true; e.textContent = "بنبعت الطلب...";
-        try{ localStorage.setItem("qz_phone", p); }catch(err){}
-        sv("req" + p, "pending", 6).then(function(){
-          return jget("idx").then(function(list){
-            if(list.indexOf(p) === -1){ list.push(p); return sv("idx", JSON.stringify(list), 3); }
-          }).catch(function(){});
-        }).then(function(){ waiting(p); })
-          .catch(function(){ e.textContent = "في مشكلة في النت، جربي تاني"; b.disabled = false; });
-      }
-      b.onclick = go;
-      inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
-      setTimeout(function(){ try{ inp.focus(); }catch(err){} }, 200);
-    }
-  }
-  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
-})();
-</script>
-
-<script>
-(function(){
-  var API = "https://keyvalue.immanuel.co/api/KeyVal";
-  var APPKEY = "itt2cdzg";
-  var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
-  var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
-  if(!CODES.length){ return; }
-  var KEY = "qz_ok";
-  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  function gv(k, n){
-    return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
-      .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(1500).then(function(){ return gv(k, n-1); }); });
-  }
-  function sv(k, v, n){
-    return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
-      .then(function(r){ if(!r.ok){ throw new Error("http"); } return true; })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(900).then(function(){ return sv(k, v, n-1); }); });
-  }
-  function jget(k){ return gv(k, 3).then(function(v){ try{ return JSON.parse(String(v || "[]")); }catch(e){ return []; } }); }
-  document.documentElement.style.visibility = "hidden";
-  function build(){
-    var g = document.createElement("div");
-    g.id = "qz-gate";
-    g.setAttribute("dir","rtl");
-    g.innerHTML = '<div class="qz-box" id="qz-inner"></div>';
-    document.body.appendChild(g);
-    document.documentElement.style.visibility = "visible";
-    var box = g.querySelector("#qz-inner");
-    function unlock(){ try{ sessionStorage.setItem(KEY,"1"); }catch(e){} location.reload(); }
-    function step1(){
-      box.innerHTML = '<h1>الكويز ده بكود</h1><p>اكتبي الكود اللي واخداه</p><input id="qz-c" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-b1">التالي</button><div class="err" id="qz-e"></div>';
-      var inp = box.querySelector("#qz-c"), e = box.querySelector("#qz-e");
-      function go(){
-        var v = (inp.value || "").trim().toLowerCase();
-        if(CODES.indexOf(v) === -1){ e.textContent = "الكود غلط، جرب تاني"; inp.value = ""; inp.focus(); return; }
-        box.querySelector("#qz-b1").disabled = true;
-        e.textContent = "بنراجع...";
-        checkCode(v);
-      }
-      box.querySelector("#qz-b1").onclick = go;
-      inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
-      setTimeout(function(){ try{ inp.focus(); }catch(err){} }, 200);
-    }
-    function checkCode(code){
-      var saved = null;
-      try{ saved = sessionStorage.getItem("qz_phone"); }catch(e){}
-      if(!saved){ step2(code); return; }
-      checkPhone(code, saved);
-    }
-    function checkPhone(code, phone){
-      gv("req" + phone, 3).then(function(v){
-        var s = String(v == null ? "" : v);
-        var parts = s.split("|");
-        var status = (parts[1] || "").trim();
-        if(status === "ok"){ unlock(); return; }
-        if(status === "pending"){ waiting("طلبك وصل، مستني موافقة. اضغطي تحديث بعد شوية.", code); return; }
-        if(status === "no"){ box.querySelector("#qz-e").textContent = "طلبك اترفض."; return; }
-        sendRequest(code, phone);
-      }).catch(function(){ box.querySelector("#qz-e").textContent = "في مشكلة في النت، جربي تاني"; });
-    }
-    function sendRequest(code, phone){
-      sv("req" + phone, "pending", 3).then(function(){
-        return jget("idx").then(function(list){
-          if(list.indexOf(phone) === -1){ list.push(phone); return sv("idx", JSON.stringify(list), 3); }
-        }).catch(function(){});
-      }).then(function(){ waiting("طلبك اتبعت ✓ هستنى الموافقة، وبعدها اضغطي تحديث.", code); })
-        .catch(function(){ box.querySelector("#qz-e").textContent = "في مشكلة في النت، جربي تاني"; });
-    }
-    function step2(code){
-      box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب، ولازم يتوافق عليه الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
-      var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e");
-      function go(){
-        var p = (inp.value || "").replace(/[^0-9]/g, "");
-        if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
-        box.querySelector("#qz-b2").disabled = true;
-        e.textContent = "بنبعت الطلب...";
-        try{ sessionStorage.setItem("qz_phone", p); }catch(err){}
-        sendRequest(code, p);
-      }
-      box.querySelector("#qz-b2").onclick = go;
-      inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
-    }
-    function waiting(msg, code){
-      box.innerHTML = '<h1>استني شوية</h1><p class="okmsg">' + msg + '</p><button id="qz-r">تحديث</button>';
-      box.querySelector("#qz-r").onclick = function(){ box.innerHTML = '<p>بنراجع...</p>'; checkCode(code); };
-    }
-    step1();
-  }
-  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
-})();
-</script>
-
-<script>
-(function(){
-  var API = "https://keyvalue.immanuel.co/api/KeyVal";
-  var APPKEY = "itt2cdzg";
-  var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
-  var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
-  if(!CODES.length){ return; }
-  var KEY = "qz_ok";
-  try{ if(sessionStorage.getItem(KEY) === "1"){ return; } }catch(e){}
-  function devId(){
-    var p = [];
-    try{ p.push(navigator.userAgent || ""); }catch(e){}
-    try{ p.push(navigator.platform || ""); }catch(e){}
-    try{ p.push(screen.width + "x" + screen.height + "x" + screen.colorDepth); }catch(e){}
-    try{ p.push(String(new Date().getTimezoneOffset())); }catch(e){}
-    try{ p.push(navigator.language || ""); }catch(e){}
-    var s = p.join("|"), h = 5381;
-    for(var i = 0; i < s.length; i++){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
-    return "f" + h.toString(36);
-  }
-  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  function getVal(k, n){
-    return fetch(API + "/GetValue/" + APPKEY + "/" + encodeURIComponent(k), {cache:"no-store"})
-      .then(function(r){ if(!r.ok){ throw new Error("http"); } return r.json(); })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(1000).then(function(){ return getVal(k, n-1); }); });
-  }
-  function setVal(k, v, n){
-    return fetch(API + "/UpdateValue/" + APPKEY + "/" + encodeURIComponent(k) + "/" + encodeURIComponent(v), {method:"POST"})
-      .then(function(r){ if(!r.ok){ throw new Error("http"); } return true; })
-      .catch(function(e){ if(n <= 1){ throw e; } return wait(1000).then(function(){ return setVal(k, v, n-1); }); });
-  }
-  document.documentElement.style.visibility = "hidden";
-  function build(){
-    var g = document.createElement("div");
-    g.id = "qz-gate";
-    g.setAttribute("dir","rtl");
-    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتب الكود اللي واخده عشان تبدأ</p><input id="qz-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
-    document.body.appendChild(g);
-    document.documentElement.style.visibility = "visible";
-    var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");
-    function unlock(){ try{ sessionStorage.setItem(KEY,"1"); }catch(e){} location.reload(); }
-    function fail(m){ err.textContent = m; inp.value = ""; inp.focus(); btn.disabled = false; }
-    function submit(){
-      var v = (inp.value || "").trim().toLowerCase();
-      if(!v){ fail("اكتب الكود الأول"); return; }
-      if(CODES.indexOf(v) === -1){ fail("الكود غلط، جرب تاني"); return; }
-      var dev = devId();
-      btn.disabled = true; err.textContent = "بنراجع الكود...";
-      getVal("own" + dev, 4).then(function(own){
-        var mine = String(own == null ? "" : own).trim().toLowerCase();
-        if(mine && mine !== "free" && mine !== v){ fail("الموبايل ده مسجل بكود تاني، كل موبايل ليه كود واحد بس"); return; }
-        return getVal(v, 4).then(function(val){
-          var cur = String(val == null ? "" : val).trim();
-          if(!cur || cur === "free" || cur.charAt(0) !== "f"){
-            return setVal(v, dev, 4).then(function(){ return setVal("own" + dev, v, 3).catch(function(){}); }).then(function(){ unlock(); });
-          }
-          if(cur === dev){ setVal("own" + dev, v, 2).catch(function(){}); unlock(); return; }
-          fail("الكود ده مستخدم على موبايل تاني، كل كود لصاحبته بس");
-        });
-      }).catch(function(){ fail("في مشكلة في النت، استني شوية وجربي تاني"); });
-    }
-    btn.addEventListener("click", submit);
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ submit(); } });
-    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 200);
-  }
-  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", build); } else { build(); }
-})();
-</script>
-
-<style id="qz-gate-style">
-#qz-gate{position:fixed;inset:0;z-index:2147483647;background:#f4f4f6;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl;visibility:visible}
-#qz-gate .qz-box{background:#fff;border-radius:22px;padding:30px 22px;width:min(86vw,340px);box-shadow:0 12px 34px rgba(0,0,0,.09);text-align:center}
 #qz-gate h1{font-size:20px;margin:0 0 10px;color:#111;font-weight:700}
 #qz-gate p{font-size:14px;color:#6b6b70;margin:0 0 18px;line-height:1.6}
 #qz-gate input{width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #e2e2e6;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit}
@@ -357,26 +98,23 @@
   var raw = (window.ACCESS_CODES && window.ACCESS_CODES.length) ? window.ACCESS_CODES : [];
   var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
   if(!CODES.length){ return; }
-  var KEY = "qz_ok";
-  try{ if(sessionStorage.getItem(KEY) === "1"){ return; } }catch(e){}
   document.documentElement.style.visibility = "hidden";
   function build(){
     var g = document.createElement("div");
     g.id = "qz-gate";
     g.setAttribute("dir","rtl");
-    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتب الكود اللي واخده عشان تبدأ</p><input id="qz-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
+    g.innerHTML = '<div class="qz-box"><h1>الكويز ده بكود</h1><p>اكتبي الكود اللي واخداه عشان تبدئي</p><input id="qz-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qz-go">دخول</button><div class="err" id="qz-err"></div></div>';
     document.body.appendChild(g);
     document.documentElement.style.visibility = "visible";
     var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");
     function submit(){
       var v = (inp.value || "").trim().toLowerCase();
       if(CODES.indexOf(v) !== -1){
-        try{ sessionStorage.setItem(KEY,"1"); }catch(e){}
+        try{ sessionStorage.setItem("qz_ok","1"); }catch(e){}
         location.reload();
       } else {
-        err.textContent = "الكود غلط، جرب تاني";
-        inp.value = "";
-        inp.focus();
+        err.textContent = "الكود غلط، جربي تاني";
+        inp.value = ""; inp.focus();
       }
     }
     btn.addEventListener("click", submit);
