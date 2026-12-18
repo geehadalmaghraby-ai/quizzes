@@ -95,8 +95,11 @@
 <script src="code.js"></script>
 <script>
 (function(){
-  var CODE = (typeof window.ACCESS_CODE === "string") ? window.ACCESS_CODE.trim() : "";
-  if(!CODE){return;}
+  var raw = [];
+  if(window.ACCESS_CODES && window.ACCESS_CODES.length){ raw = window.ACCESS_CODES; }
+  else if(typeof window.ACCESS_CODE === "string"){ raw = [window.ACCESS_CODE]; }
+  var CODES = raw.map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
+  if(!CODES.length){ return; }
   var KEY = "qz_ok";
   try{ if(sessionStorage.getItem(KEY) === "1"){ return; } }catch(e){}
   document.documentElement.style.visibility = "hidden";
@@ -110,7 +113,7 @@
     var inp = g.querySelector("#qz-in"), btn = g.querySelector("#qz-go"), err = g.querySelector("#qz-err");
     function submit(){
       var v = (inp.value || "").trim().toLowerCase();
-      if(v === CODE.toLowerCase()){
+      if(CODES.indexOf(v) !== -1){
         try{ sessionStorage.setItem(KEY,"1"); }catch(e){}
         location.reload();
       } else {
