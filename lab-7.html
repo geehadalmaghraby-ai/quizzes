@@ -123,7 +123,7 @@
       box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب لصاحبة الكويز، ولازم توافق الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
       var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e"), b = box.querySelector("#qz-b2");
       function go(){
-        var p = (inp.value || "").replace(/[^0-9+]/g, "");
+        var p = (inp.value || "").replace(/[^0-9]/g, "");
         if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
         b.disabled = true; e.textContent = "بنبعت الطلب...";
         sv("req" + p, "pending", 3).then(function(){
@@ -159,7 +159,7 @@
       box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب لصاحبة الكويز، ولازم توافق الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
       var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e"), b = box.querySelector("#qz-b2");
       function go(){
-        var p = (inp.value || "").replace(/[^0-9+]/g, "");
+        var p = (inp.value || "").replace(/[^0-9]/g, "");
         if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
         b.disabled = true; e.textContent = "بنبعت الطلب...";
         try{ localStorage.setItem("qz_phone", p); }catch(err){}
@@ -252,7 +252,7 @@
       box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب، ولازم يتوافق عليه الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
       var inp = box.querySelector("#qz-p"), e = box.querySelector("#qz-e");
       function go(){
-        var p = (inp.value || "").replace(/[^0-9+]/g, "");
+        var p = (inp.value || "").replace(/[^0-9]/g, "");
         if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
         box.querySelector("#qz-b2").disabled = true;
         e.textContent = "بنبعت الطلب...";
