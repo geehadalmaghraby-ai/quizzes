@@ -8,9 +8,11 @@
 <script>
 var U='https://script.google.com/macros/s/AKfycbxSLc2pB6L04CpK_5bSWNF3FxJe_JL2YC8uze2vbt73k1hpLf8pImf0V7g6SAd0O0SQY/exec';
 var o=document.getElementById('o');
-fetch(U+'?code=zzz&dev=testdev',{method:'GET',cache:'no-store'})
- .then(function(r){return r.text();})
- .then(function(t){ o.textContent='شغال ✓  ' + t; o.style.color='#177245'; })
- .catch(function(e){ o.textContent='مش شغال ✗'; o.style.color='#cc2b2b'; });
+window.__t=function(j){ o.textContent='شغال ✓  '+JSON.stringify(j); o.style.color='#177245'; };
+var s=document.createElement('script');
+s.src=U+'?code=zzz&dev=testdev&callback=__t';
+s.onerror=function(){ o.textContent='مش شغال ✗'; o.style.color='#cc2b2b'; };
+document.body.appendChild(s);
+setTimeout(function(){ if(o.textContent==='لحظة...'){ o.textContent='مش شغال ✗'; o.style.color='#cc2b2b'; } }, 15000);
 </script>
 </body></html>
