@@ -40,17 +40,16 @@ function render(){
         return gv("req"+c,2).then(function(v){
           var s=String(v||"");
           if(!s)return;
-          var parts=s.split("|");
-          var phone=parts[0]||"", status=parts[1]||"pending";
-          html+='<div class="card"><div><div class="ph">'+phone+'</div><div class="st">'+c+' · '+status+'</div></div><div><button class="ok" onclick="setStatus(\''+c+'\',\''+phone+'\',\'ok\')">قبول</button><button class="no" onclick="setStatus(\''+c+'\',\''+phone+'\',\'no\')">رفض</button></div></div>';
+          var phone=c, status=s.trim()||"pending";
+          html+='<div class="card"><div><div class="ph">'+phone+'</div><div class="st">'+status+'</div></div><div><button class="ok" onclick="setStatus(\''+phone+'\',\'ok\')">قبول</button><button class="no" onclick="setStatus(\''+phone+'\',\'no\')">رفض</button></div></div>';
         }).catch(function(){});
       });
     });
     chain.then(function(){list.innerHTML=html||'<div class="empty">مفيش طلبات لسه</div>';});
   }).catch(function(){list.innerHTML='<div class="empty">في مشكلة في النت، جربي تحديث</div>';});
 }
-function setStatus(code,phone,st){
-  sv("req"+code,phone+"|"+st,3).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
+function setStatus(phone,st){
+  sv("req"+phone,st,3).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
 }
 </script>
 </body></html>

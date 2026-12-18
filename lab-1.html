@@ -140,15 +140,29 @@
       setTimeout(function(){ try{ inp.focus(); }catch(err){} }, 200);
     }
     function checkCode(code){
-      gv("req" + code, 3).then(function(v){
+      var saved = null;
+      try{ saved = sessionStorage.getItem("qz_phone"); }catch(e){}
+      if(!saved){ step2(code); return; }
+      checkPhone(code, saved);
+    }
+    function checkPhone(code, phone){
+      gv("req" + phone, 3).then(function(v){
         var s = String(v == null ? "" : v);
         var parts = s.split("|");
         var status = (parts[1] || "").trim();
         if(status === "ok"){ unlock(); return; }
         if(status === "pending"){ waiting("طلبك وصل، مستني موافقة. اضغطي تحديث بعد شوية.", code); return; }
         if(status === "no"){ box.querySelector("#qz-e").textContent = "طلبك اترفض."; return; }
-        step2(code);
+        sendRequest(code, phone);
       }).catch(function(){ box.querySelector("#qz-e").textContent = "في مشكلة في النت، جربي تاني"; });
+    }
+    function sendRequest(code, phone){
+      sv("req" + phone, "pending", 3).then(function(){
+        return jget("idx").then(function(list){
+          if(list.indexOf(phone) === -1){ list.push(phone); return sv("idx", JSON.stringify(list), 3); }
+        }).catch(function(){});
+      }).then(function(){ waiting("طلبك اتبعت ✓ هستنى الموافقة، وبعدها اضغطي تحديث.", code); })
+        .catch(function(){ box.querySelector("#qz-e").textContent = "في مشكلة في النت، جربي تاني"; });
     }
     function step2(code){
       box.innerHTML = '<h1>اكتبي رقم تليفونك</h1><p>هيبعت طلب، ولازم يتوافق عليه الأول</p><input id="qz-p" type="tel" inputmode="tel" autocomplete="off"><button id="qz-b2">ابعت الطلب</button><div class="err" id="qz-e"></div>';
@@ -158,13 +172,8 @@
         if(p.length < 10){ e.textContent = "اكتبي رقم صحيح"; return; }
         box.querySelector("#qz-b2").disabled = true;
         e.textContent = "بنبعت الطلب...";
-        sv("req" + code, p + "|pending", 3).then(function(){
-          return jget("idx").then(function(list){
-            if(list.indexOf(code) === -1){ list.push(code); return sv("idx", JSON.stringify(list), 3); }
-          }).catch(function(){});
-        }).then(function(){
-          waiting("طلبك اتبعت ✓ هستنى الموافقة، وبعدها اضغطي تحديث.", code);
-        }).catch(function(){ e.textContent = "في مشكلة في النت، جربي تاني"; box.querySelector("#qz-b2").disabled = false; });
+        try{ sessionStorage.setItem("qz_phone", p); }catch(err){}
+        sendRequest(code, p);
       }
       box.querySelector("#qz-b2").onclick = go;
       inp.onkeydown = function(ev){ if(ev.key === "Enter"){ go(); } };
