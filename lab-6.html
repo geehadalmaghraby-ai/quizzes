@@ -139,12 +139,19 @@
       if(ls("qz_c_" + v) === "1"){ unlock(); return; }
       var dev = devId();
       btn.disabled = true; err.textContent = "بنراجع الكود...";
-      getVal(v, 3).then(function(val){
+      getVal("dev" + dev, 3).then(function(own){
+        var mine = String(own == null ? "" : own).trim().toLowerCase();
+        if(mine && mine !== "free" && mine !== v){ fail("انتي مسجلة بكود تاني، كل موبايل ليه كود واحد بس"); return; }
+        return runCode(v, dev);
+      }).catch(function(){ unlock(); });
+    }
+    function runCode(v, dev){
+      return getVal(v, 3).then(function(val){
         var cur = String(val == null ? "" : val).trim();
         if(!cur || cur === "free" || cur.charAt(0) !== "d"){
-          return setVal(v, dev, 3).then(function(){ ls("qz_c_" + v, "1"); unlock(); });
+          return setVal(v, dev, 3).then(function(){ return setVal("dev" + dev, v, 2); }).then(function(){ ls("qz_c_" + v, "1"); unlock(); });
         }
-        if(cur === dev){ ls("qz_c_" + v, "1"); unlock(); return; }
+        if(cur === dev){ setVal("dev" + dev, v, 2); ls("qz_c_" + v, "1"); unlock(); return; }
         fail("الكود ده مستخدم على موبايل تاني، كل كود لصاحبته بس");
       }).catch(function(){ unlock(); });
     }
