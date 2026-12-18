@@ -41,6 +41,7 @@ function render(){
           var s=String(v||"");
           if(!s)return;
           var phone=c, status=s.trim()||"pending";
+          if(status==="ok"||status==="no"){return;}
           html+='<div class="card"><div><div class="ph">'+phone+'</div><div class="st">'+status+'</div></div><div><button class="ok" onclick="setStatus(\''+phone+'\',\'ok\')">قبول</button><button class="no" onclick="setStatus(\''+phone+'\',\'no\')">رفض</button></div></div>';
         }).catch(function(){});
       });
