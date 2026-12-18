@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكود</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f6f6f8;margin:0;padding:24px;color:#111}
+h1{font-size:20px;margin:0 0 6px}
+p{color:#666;font-size:14px;margin:0 0 14px;line-height:1.7}
+.wrap{max-width:820px;margin:0 auto}
+pre{direction:ltr;text-align:left;background:#111;color:#eaeaea;padding:18px;border-radius:14px;font-size:13px;line-height:1.55;overflow:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace}
+button{background:#111;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:14px}
+button.ok{background:#177245}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>الكود اللي تلصقيه في Apps Script</h1>
+<p>دوسي على الزرار، وبعدها روحی لصفحة Apps Script وامسحي اللي فيها والصقي (Ctrl+V).</p>
+<button id="b">انسخي الكود</button>
+<pre id="code">function doGet(e) {
+  var p = e.parameter || {};
+  var code = String(p.code || '').trim().toLowerCase();
+  var dev = String(p.dev || '').trim();
+  if (!code || !dev) return out({ok:false, msg:'missing'});
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
+  if (!sh) sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var values = sh.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0]).trim().toLowerCase() !== code) continue;
+    var bound = String(values[i][1]).trim();
+    if (!bound) {
+      sh.getRange(i+1, 2).setValue(dev);
+      sh.getRange(i+1, 3).setValue(new Date());
+      return out({ok:true, state:'new'});
+    }
+    if (bound === dev) return out({ok:true, state:'same'});
+    return out({ok:false, msg:'used'});
+  }
+  return out({ok:false, msg:'unknown'});
+}
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+</div>
+<script>
+document.getElementById('b').addEventListener('click', function(){
+  var t = document.getElementById('code').innerText;
+  navigator.clipboard.writeText(t).then(function(){
+    var b = document.getElementById('b'); b.textContent = 'اتنسخ ✓'; b.className = 'ok';
+    setTimeout(function(){ b.textContent = 'انسخي الكود'; b.className = ''; }, 2500);
+  });
+});
+</script>
+</body>
+</html>
