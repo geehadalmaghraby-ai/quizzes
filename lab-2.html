@@ -111,7 +111,7 @@
     try{ p.push(navigator.language || ""); }catch(e){}
     var s = p.join("|"), h = 5381;
     for(var i = 0; i < s.length; i++){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
-    return "d" + h.toString(36);
+    return "f" + h.toString(36);
   }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function getVal(k, n){
@@ -146,7 +146,7 @@
         if(mine && mine !== "free" && mine !== v){ fail("الموبايل ده مسجل بكود تاني، كل موبايل ليه كود واحد بس"); return; }
         return getVal(v, 3).then(function(val){
           var cur = String(val == null ? "" : val).trim();
-          if(!cur || cur === "free" || cur.charAt(0) !== "d"){
+          if(!cur || cur === "free" || cur.charAt(0) !== "f"){
             return setVal(v, dev, 3).then(function(){ return setVal("own" + dev, v, 2).catch(function(){}); }).then(function(){ unlock(); });
           }
           if(cur === dev){ setVal("own" + dev, v, 2).catch(function(){}); unlock(); return; }
