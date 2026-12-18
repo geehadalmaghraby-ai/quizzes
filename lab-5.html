@@ -106,9 +106,15 @@
     try{ if(v === undefined){ return localStorage.getItem(k); } localStorage.setItem(k, v); }catch(e){ return null; }
   }
   function devId(){
-    var d = ls("qz_dev");
-    if(!d){ d = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36); ls("qz_dev", d); }
-    return d;
+    var parts = [];
+    try{ parts.push(navigator.userAgent || ""); }catch(e){}
+    try{ parts.push(navigator.platform || ""); }catch(e){}
+    try{ parts.push(screen.width + "x" + screen.height + "x" + screen.colorDepth); }catch(e){}
+    try{ parts.push(String(new Date().getTimezoneOffset())); }catch(e){}
+    try{ parts.push(navigator.language || ""); }catch(e){}
+    var s = parts.join("|"), h = 5381;
+    for(var i = 0; i < s.length; i++){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
+    return "d" + h.toString(36);
   }
   function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
   function getVal(code, n){
