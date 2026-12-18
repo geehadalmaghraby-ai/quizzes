@@ -94,6 +94,7 @@
 <script>
 (function(){
   var API = "https://keyvalue.immanuel.co/api/KeyVal", APPKEY = "itt2cdzg";
+  try{ if(sessionStorage.getItem("qz_ok") === "1"){ return; } }catch(e){}
   document.documentElement.style.visibility = "hidden";
   function unlock(){ try{ sessionStorage.setItem("qz_ok","1"); }catch(e){} location.reload(); }
   function logPhone(p){
