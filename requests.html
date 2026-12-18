@@ -1,44 +1,21 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>اللي دخلوا</title>
-<style>
-body{font-family:system-ui,Arial;background:#f4f4f6;margin:0;padding:18px;color:#111}
-h1{font-size:19px;margin:0 0 4px}.sub{color:#777;font-size:13px;margin:0 0 16px}
-.card{background:#fff;border-radius:14px;padding:13px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.06)}
-.n{font-weight:700;font-size:18px;direction:ltr}
-.badge{font-size:13px;font-weight:700;padding:5px 10px;border-radius:20px;background:#eef2ee;color:#177245}
-.badge.warn{background:#fdecec;color:#b3261e}
-.pin{max-width:340px;margin:60px auto;text-align:center}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اللي دخلوا</title>
+<style>body{font-family:system-ui,Arial;background:#f4f4f6;margin:0;padding:18px;color:#111}h1{font-size:19px;margin:0 0 4px}
+.sub{color:#777;font-size:13px;margin:0 0 16px}.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.ph{font-weight:700;font-size:17px;direction:ltr;text-align:left}.pin{max-width:340px;margin:60px auto;text-align:center}
 .pin input{width:100%;box-sizing:border-box;padding:14px;border:1.5px solid #ddd;border-radius:12px;font-size:17px;text-align:center;margin-bottom:12px}
 .pin button{background:#111;color:#fff;width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700}
-.empty{color:#888;text-align:center;margin-top:30px}
-</style></head>
-<body>
-<div id="app"><div class="pin"><h1>اللي دخلوا</h1><p class="sub">اكتبي الكلمة السرية</p><input id="p" type="password"><button id="go">دخول</button></div></div>
+.empty{color:#888;text-align:center;margin-top:30px}</style></head>
+<body><div id="app"><div class="pin"><h1>اللي دخلوا</h1><p class="sub">الكلمة السرية</p><input id="p" type="password"><button id="go">دخول</button></div></div>
 <script>
 var API="https://keyvalue.immanuel.co/api/KeyVal", APPKEY="itt2cdzg", PIN="mokageehad";
-var CODES=["18672", "48090", "61345", "86492", "87612", "18015", "77173", "92333", "13556", "63825", "60239", "76151", "38505", "86629", "96169", "41103", "39668", "96951", "53146", "10466", "37396", "80071", "32114", "58462", "80416", "50404", "34444", "90081", "73044", "29766", "30991", "35465", "83180", "83307", "19404", "92242", "45419", "39063", "62667", "79058", "65405", "73684", "21873", "86749", "22455", "15384", "22873", "38694", "11925", "71418", "40940", "59699", "80638", "47234", "17192", "27259", "36485", "65188", "52440", "79759", "42799", "71881", "78233", "39493", "85251", "13735", "92000", "47096", "70910", "47277", "43121", "88744", "87471", "90670", "52266", "82801", "48348", "97063", "33862", "88246", "36593", "12555", "88738", "25694", "49007", "96485", "49824", "73095", "13123", "71888", "28250", "68265", "20800", "17806", "16300", "61282", "42810", "34428", "55719", "30635", "37376", "89480", "28276", "58977", "79182", "71086", "53473", "75447", "26268", "70071", "24467", "38348", "74020"];
-function gv(k){ return fetch(API+"/GetValue/"+APPKEY+"/"+k,{cache:"no-store"}).then(function(r){ return r.ok ? r.json() : "0"; }); }
 document.getElementById("go").onclick=function(){
   if(document.getElementById("p").value.trim()!==PIN){alert("الكلمة غلط");return;}
-  document.getElementById("app").innerHTML='<h1>اللي دخلوا</h1><p class="sub">الكود وعدد مرات الدخول</p><div id="list">جاري التحميل...</div>';
-  var out=[];
-  var chain=Promise.resolve();
-  CODES.forEach(function(c){
-    chain=chain.then(function(){
-      return gv("k"+c).then(function(v){
-        var n=parseInt(String(v).replace(/[^0-9]/g,""),10);
-        if(n>0){ out.push({c:c,n:n}); }
-      }).catch(function(){});
-    });
-  });
-  chain.then(function(){
+  document.getElementById("app").innerHTML='<h1>اللي دخلوا</h1><p class="sub">الأرقام اللي كتبت نفسها</p><div id="list">جاري التحميل...</div>';
+  fetch(API+"/GetValue/"+APPKEY+"/idx",{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){
+    var list=[]; try{ list=JSON.parse(String(v||"[]")); }catch(e){}
     var el=document.getElementById("list");
-    if(!out.length){ el.innerHTML='<div class="empty">محدش دخل لسه</div>'; return; }
-    el.innerHTML=out.map(function(o){
-      return '<div class="card"><div class="n">'+o.c+'</div><div class="badge'+(o.n>1?' warn':'')+'">دخل '+o.n+' مرة</div></div>';
-    }).join("");
-  });
+    if(!list.length){ el.innerHTML='<div class="empty">محدش دخل لسه</div>'; return; }
+    el.innerHTML=list.map(function(x){ return '<div class="card"><div class="ph">'+x+'</div></div>'; }).join("");
+  }).catch(function(){ document.getElementById("list").innerHTML='<div class="empty">في مشكلة في النت، جربي تحديث</div>'; });
 };
-</script>
-</body></html>
+</script></body></html>
