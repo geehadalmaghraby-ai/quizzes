@@ -22,7 +22,7 @@ button{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:
 <script>
 var API="https://keyvalue.immanuel.co/api/KeyVal", APPKEY="itt2cdzg", PIN="mokageehad";
 function gv(k,n){return fetch(API+"/GetValue/"+APPKEY+"/"+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(e){if(n<=1)throw e;return new Promise(function(s){setTimeout(s,800)}).then(function(){return gv(k,n-1)})});}
-function sv(k,v,n){return fetch(API+"/UpdateValue/"+APPKEY+"/"+encodeURIComponent(k)+"/"+encodeURIComponent(v),{method:"POST"}).then(function(r){if(!r.ok)throw 0;return 1;}).catch(function(e){if(n<=1)throw e;return new Promise(function(s){setTimeout(s,800)}).then(function(){return sv(k,v,n-1)})});}
+function sv(k,v,n){return fetch(API+"/UpdateValue/"+APPKEY+"/"+encodeURIComponent(k)+"/"+encodeURIComponent(v),{method:"POST"}).then(function(r){if(!r.ok)throw 0;return 1;}).catch(function(e){if(n<=1)throw e;return new Promise(function(s){setTimeout(s,1200)}).then(function(){return sv(k,v,n-1)})});}
 function jget(k){return gv(k,3).then(function(v){try{return JSON.parse(String(v||"[]"))}catch(e){return []}});}
 document.getElementById("go").onclick=function(){
   if(document.getElementById("p").value.trim()!==PIN){alert("الكلمة غلط");return;}
@@ -49,7 +49,7 @@ function render(){
   }).catch(function(){list.innerHTML='<div class="empty">في مشكلة في النت، جربي تحديث</div>';});
 }
 function setStatus(phone,st){
-  sv("req"+phone,st,3).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
+  sv("req"+phone,st,5).then(function(){render();}).catch(function(){alert("حصلت مشكلة، جربي تاني");});
 }
 </script>
 </body></html>
