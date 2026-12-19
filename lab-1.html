@@ -177,6 +177,8 @@ $('inBtn').addEventListener('click', gShow);
 var SHEET_ID = '1WFdROz97TOvCo-OUujgcZMD0Mcx0fSVp3y3fn7RK7RY';
 var GEEHAD_WA = '201108559796';
 var GATE_KEY = 'geehad-quiz-number';
+var BIND_URL = 'https://script.google.com/macros/s/AKfycbzA3B-LM28Dv5UVu9vvU4WgZfQneT4QDhytwr6FfUjmbntVRDYVFWLVi5YSGm0mZKLt/exec';
+var DEV_KEY = 'geehad-quiz-device';
 
 function gCanon(v) {
   var s = String(v == null ? '' : v);
@@ -261,41 +263,105 @@ function gLocal(num) {
   return (num.length === 10 && num.charAt(0) === '1') ? '0' + num : num;
 }
 
-function gAsk(num) {
+function gAsk(num, blocked) {
   var shown = gLocal(num);
   $('gWait').classList.remove('hidden');
   $('gNum').textContent = shown;
-  var msg = '\u0623\u0647\u0644\u0627\u064b \u062c\u0647\u0627\u062f\u060c \u0623\u0646\u0627 \u0637\u0627\u0644\u0628\u0629 \u0648\u0645\u0639\u0627\u064a\u0627 \u0627\u0644\u0643\u0648\u064a\u0632\u0627\u062a. \u0631\u0642\u0645\u064a: ' +
-            shown + ' \u2014 \u0645\u0645\u0643\u0646 \u062a\u0648\u0627\u0641\u0642\u064a \u0639\u0644\u064a\u0647\u061f';
+  var head = document.querySelector('#gWait .g-wait-t');
+  if (head) head.textContent = blocked
+    ? 'الرقم ده مفتوح على موبايل تاني. لو ده موبايلك، ابعتيلي:'
+    : 'ابعتيلها رقمك على واتساب عشان توافق عليه:';
+  var msg = blocked
+    ? 'أهلا جهاد، رقمي ' + shown + ' — الكويز بيقول إن الرقم مفتوح على موبايل تاني، ممكن تفتحيه ليا؟'
+    : 'أهلا جهاد، أنا طالبة ومعايا الكويزات. رقمي: ' + shown + ' — ممكن توافقي عليه؟';
   $('gWa').href = 'https://wa.me/' + GEEHAD_WA + '?text=' + encodeURIComponent(msg);
 }
 
 function gSubmit() {
   var num = gCanon($('gPhone').value);
   if (num.length < 9) {
-    $('gMsg').textContent = '\u0627\u0643\u062a\u0628\u064a \u0631\u0642\u0645 \u0635\u062d\u064a\u062d \u0628\u0627\u0644\u0643\u0627\u0645\u0644.';
+    $('gMsg').textContent = 'اكتبي رقم صحيح بالكامل.';
     return;
   }
   $('gMsg').textContent = '';
   $('gWait').classList.add('hidden');
   $('gBtn').disabled = true;
-  $('gBtn').textContent = '\u0628\u0646\u062a\u0623\u0643\u062f...';
-  gCheck(num, function (res) {
+  $('gBtn').textContent = 'بنتأكد...';
+  function release() {
     $('gBtn').disabled = false;
-    $('gBtn').textContent = '\u062f\u062e\u0648\u0644';
+    $('gBtn').textContent = 'دخول';
+  }
+  gCheck(num, function (res) {
     if (res === 'yes') {
-      try { localStorage.setItem(GATE_KEY, num); } catch (e) {}
-      $('gate').classList.add('hidden');
-      start();
-    } else if (res === 'no') {
-      $('gMsg').textContent = '\u0627\u0644\u0631\u0642\u0645 \u062f\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0645\u0648\u0627\u0641\u0642 \u0639\u0644\u064a\u0647.';
-      gAsk(num);
+      gBind(num, function (b) {
+        release();
+        if (b === 'ok' || b === 'skip') {
+          try { localStorage.setItem(GATE_KEY, num); } catch (e) {}
+          $('gate').classList.add('hidden');
+          start();
+        } else if (b === 'no') {
+          $('gMsg').textContent = 'الرقم ده مستعمل على موبايل تاني.';
+          gAsk(num, true);
+        } else {
+          $('gMsg').textContent = 'مش قادرين نتأكد من الموبايل دلوقتي. جربي تاني بعد شوية.';
+          gAsk(num, false);
+        }
+      });
+      return;
+    }
+    release();
+    if (res === 'no') {
+      $('gMsg').textContent = 'الرقم ده لسه مش موافق عليه.';
+      gAsk(num, false);
     } else {
-      $('gMsg').textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631\u064a\u0646 \u0646\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0631\u0642\u0645 \u062f\u0644\u0648\u0642\u062a\u064a. \u062c\u0631\u0628\u064a \u062a\u0627\u0646\u064a \u0628\u0639\u062f \u0634\u0648\u064a\u0629.';
-      gAsk(num);
+      $('gMsg').textContent = 'مش قادرين نتأكد من الرقم دلوقتي. جربي تاني بعد شوية.';
+      gAsk(num, false);
     }
   });
 }
+function gDevice() {
+  var d = '';
+  try { d = localStorage.getItem(DEV_KEY) || ''; } catch (e) {}
+  if (!d) {
+    d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(DEV_KEY, d); } catch (e) {}
+  }
+  return d.slice(0, 40);
+}
+
+function gBindOnce(phone, dev, cb) {
+  var done = false;
+  var timer = setTimeout(function () { if (!done) { done = true; cb('error'); } }, 12000);
+  var url = BIND_URL + '?phone=' + encodeURIComponent(phone) + '&dev=' + encodeURIComponent(dev);
+  fetch(url, { cache: 'no-store' }).then(function (r) {
+    return r.text();
+  }).then(function (t) {
+    if (done) return;
+    done = true; clearTimeout(timer);
+    t = String(t).trim().toLowerCase();
+    cb(t === 'ok' ? 'ok' : (t === 'no' ? 'no' : 'error'));
+  }).catch(function () {
+    if (!done) { done = true; clearTimeout(timer); cb('error'); }
+  });
+}
+
+function gBind(num, cb) {
+  if (!BIND_URL) return cb('skip');
+  var dev = gDevice();
+  var tries = [gLocal(num), gCanon(num)];
+  var i = 0;
+  function step() {
+    if (i >= tries.length) return cb('no');
+    var p = tries[i++];
+    if (!p) return step();
+    gBindOnce(p, dev, function (res) {
+      if (res === 'ok' || res === 'error') return cb(res);
+      step();
+    });
+  }
+  step();
+}
+
 
 $('gBtn').addEventListener('click', gSubmit);
 $('gRetry').addEventListener('click', gSubmit);
