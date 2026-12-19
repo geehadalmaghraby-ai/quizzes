@@ -277,6 +277,22 @@ function gAsk(num, blocked) {
   $('gWa').href = 'https://wa.me/' + GEEHAD_WA + '?text=' + encodeURIComponent(msg);
 }
 
+function gEnter(num) {
+  try { localStorage.setItem(GATE_KEY, num); } catch (e) {}
+  $('gate').classList.add('hidden');
+  start();
+}
+
+function gBindRetry(num, left, cb) {
+  gBind(num, function (b) {
+    if (b === 'error' && left > 0) {
+      setTimeout(function () { gBindRetry(num, left - 1, cb); }, 800);
+      return;
+    }
+    cb(b);
+  });
+}
+
 function gSubmit() {
   var num = gCanon($('gPhone').value);
   if (num.length < 9) {
@@ -293,18 +309,13 @@ function gSubmit() {
   }
   gCheck(num, function (res) {
     if (res === 'yes') {
-      gBind(num, function (b) {
+      gBindRetry(num, 1, function (b) {
         release();
-        if (b === 'ok' || b === 'skip') {
-          try { localStorage.setItem(GATE_KEY, num); } catch (e) {}
-          $('gate').classList.add('hidden');
-          start();
-        } else if (b === 'no') {
+        if (b === 'no') {
           $('gMsg').textContent = 'الرقم ده مستعمل على موبايل تاني.';
           gAsk(num, true);
         } else {
-          $('gMsg').textContent = 'مش قادرين نتأكد من الموبايل دلوقتي. جربي تاني بعد شوية.';
-          gAsk(num, false);
+          gEnter(num);
         }
       });
       return;
@@ -331,7 +342,7 @@ function gDevice() {
 
 function gBindOnce(phone, dev, cb) {
   var done = false;
-  var timer = setTimeout(function () { if (!done) { done = true; cb('error'); } }, 12000);
+  var timer = setTimeout(function () { if (!done) { done = true; cb('error'); } }, 8000);
   var url = BIND_URL + '?phone=' + encodeURIComponent(phone) + '&dev=' + encodeURIComponent(dev);
   fetch(url, { cache: 'no-store' }).then(function (r) {
     return r.text();
