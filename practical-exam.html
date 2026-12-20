@@ -26,7 +26,7 @@
             opacity:0;transform:translateY(10px)}
   .in-title.show{animation:inFade .7s cubic-bezier(.22,.61,.36,1) forwards}
   .in-title.hide{animation:outFade .45s ease forwards}
-  .sigwrap{opacity:0;transform:translateY(8px);width:100%;max-width:470px}
+  .sigwrap{opacity:0;transform:translateY(8px);text-align:center;font-size:15px;font-weight:600;letter-spacing:.02em;color:#6f7880;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
   .sigwrap.show{animation:inFade .9s cubic-bezier(.22,.61,.36,1) forwards}
   .sig{width:100%;height:auto;display:block}
   .sigtext{font-family:'GV','Snell Roundhand','Brush Script MT',cursive}
@@ -112,40 +112,7 @@
 <div id="intro">
   <div class="in-wrap">
     <div class="in-stage"><div class="in-title" id="inTitle">Welcome</div></div>
-    <div class="sigwrap" id="inSig"><svg class="sig" viewBox="0 0 700 258" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <radialGradient id="cb" cx="34%" cy="28%" r="78%">
-          <stop offset="0%" stop-color="#ff6b76"/>
-          <stop offset="42%" stop-color="#dc2039"/>
-          <stop offset="100%" stop-color="#8a0d20"/>
-        </radialGradient>
-        <radialGradient id="cg" cx="32%" cy="26%" r="34%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity=".92"/>
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="lf" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#7fd18a"/>
-          <stop offset="100%" stop-color="#2f8b4c"/>
-        </linearGradient>
-        <path id="tp" d="M292,112 C388,68 540,62 666,96" fill="none"/>
-      </defs>
-      <path d="M112,146 C126,124 146,116 168,112" stroke="#5e7d3c" stroke-width="8"
-            fill="none" stroke-linecap="round"/>
-      <path d="M210,150 C202,128 186,118 168,112" stroke="#5e7d3c" stroke-width="8"
-            fill="none" stroke-linecap="round"/>
-      <path d="M168,112 C198,84 240,70 292,80" stroke="#5e7d3c" stroke-width="8"
-            fill="none" stroke-linecap="round"/>
-      <path d="M196,104 C224,70 272,62 300,78 C270,100 226,116 196,104 Z" fill="url(#lf)"/>
-      <path d="M200,102 C230,88 262,80 292,80" stroke="#25703e" stroke-width="2.5"
-            fill="none" opacity=".55"/>
-      <circle cx="112" cy="192" r="62" fill="url(#cb)"/>
-      <circle cx="210" cy="200" r="64" fill="url(#cb)"/>
-      <ellipse cx="96" cy="168" rx="25" ry="18" fill="url(#cg)" transform="rotate(-24 104 174)"/>
-      <ellipse cx="194" cy="176" rx="26" ry="18" fill="url(#cg)" transform="rotate(-24 196 182)"/>
-      <text class="sigtext" font-size="64" fill="#8c1c2c">
-        <textPath href="#tp" startOffset="0">made by geehad moka</textPath>
-      </text>
-    </svg></div>
+    <div class="sigwrap" id="inSig">Made by Geehad Moka 🧸</div>
   </div>
 </div>
 
