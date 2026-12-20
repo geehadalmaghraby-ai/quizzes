@@ -395,6 +395,29 @@ function fitImage(el, maxW) {
 
 function clearCrop() { var c = $('crop'); if (c) c.parentNode.removeChild(c); }
 
+function nextRounds() {
+  var KEY = 'geehad-quiz-order';
+  var order = null, idx = 0;
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && o.order && o.order.length === POOL.length) { order = o.order; idx = o.idx || 0; }
+    }
+  } catch (e) {}
+  if (!order) {
+    order = [];
+    for (var i = 0; i < POOL.length; i++) order.push(i);
+    order = shuffle(order);
+    idx = 0;
+  }
+  var picks = [];
+  for (var k = 0; k < PER_RUN; k++) picks.push(order[(idx + k) % order.length]);
+  idx = (idx + PER_RUN) % order.length;
+  try { localStorage.setItem(KEY, JSON.stringify({ order: order, idx: idx })); } catch (e) {}
+  return picks.map(function (i) { return POOL[i]; });
+}
+
 function start() {
   gen++;
   clearTimeout(tmr);
@@ -411,7 +434,7 @@ function begin() {
   $('done').classList.add('hidden');
   $('review').innerHTML = '';
   closeZoom();
-  rounds = shuffle(POOL.slice()).slice(0, PER_RUN);
+  rounds = nextRounds();
   ri = 0; qi = 0;
   $('app').classList.remove('hidden');
   showQuestion();
