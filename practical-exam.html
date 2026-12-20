@@ -54,11 +54,12 @@
         border:1px solid #e6eaed;cursor:zoom-in}
   .q{font-size:20px;font-weight:600;line-height:1.45;margin:18px 4px 4px;color:#2f363d;
      white-space:pre-line}
-  .ansline{margin:12px 4px 2px;padding:12px 14px;border-radius:11px;background:#f2f7f4;
-           border:1px solid #d9e9df;font-size:18px;line-height:1.45;color:#24503a;
-           animation:ansIn .32s ease both}
-  .anslab{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;
-          text-transform:uppercase;color:#5f8f74;margin-bottom:4px}
+  .ansline{margin:12px 4px 2px;padding:14px 16px;border-radius:11px;background:#fff;
+           border:2px solid #f3c9c9;font-size:27px;font-weight:700;line-height:1.35;
+           color:#d21f1f;animation:ansIn .32s ease both}
+  .anslab{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;
+          text-transform:uppercase;color:#d21f1f;margin-bottom:6px}
+  .rev .ansline{font-size:19px}
   @keyframes ansIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   /* ---------- review ---------- */
@@ -75,6 +76,12 @@
   #zoom{position:fixed;inset:0;background:#06080a;z-index:25;overflow:auto;
         -webkit-overflow-scrolling:touch;display:block}
   #zoom img{display:block;height:auto;margin:0 auto;max-width:none}
+
+  /* ---------- finish ---------- */
+  #fin{position:fixed;inset:0;z-index:25;background:#fff;display:flex;align-items:center;
+       justify-content:center;text-align:center}
+  .fin-word{font-size:64px;font-weight:700;letter-spacing:-.02em;color:#2f363d;
+            animation:inFade .6s ease both}
 
   /* ---------- celebration ---------- */
   #fx{position:fixed;inset:0;z-index:26;pointer-events:none}
@@ -144,6 +151,7 @@
   </div>
 </div>
 
+<div id="fin" class="hidden"><div class="fin-word">Finish</div></div>
 <div id="zoom" class="hidden"><img id="zimg" alt=""></div>
 <canvas id="fx" class="hidden"></canvas>
 
@@ -440,12 +448,15 @@ function begin() {
   showQuestion();
 }
 
+function qFor(r, i) { return i === 0 ? r.qs[1] : r.qs[0]; }
+function ansFor(r, i) { return i === 0 ? r.aa : r.ba; }
+
 function showQuestion() {
   gen++;
   phase = 'q';
   closeZoom();
   clearCrop();
-  var r = rounds[ri], q = r.qs[qi];
+  var r = rounds[ri], q = qFor(r, qi);
   var im = $('qimg');
   im.parentNode.style.maxWidth = '';
   fitImage(im, 960);
@@ -470,7 +481,7 @@ function reveal() {
   phase = 'a';
   closeZoom();
   clearCrop();
-  var r = rounds[ri], q = r.qs[qi];
+  var r = rounds[ri], q = qFor(r, qi);
   var im = $('qimg');
   im.parentNode.style.maxWidth = '';
   fitImage(im, 960);
@@ -480,7 +491,7 @@ function reveal() {
   $('qtext').textContent = q.q;
   var qb = $('qboth');
   qb.innerHTML = '';
-  var an = q.a || (qi === 0 ? r.ba : r.aa);
+  var an = q.a || ansFor(r, qi);
   if (an) {
     qb.appendChild(ansBox(an));
     qb.classList.remove('hidden');
@@ -550,16 +561,22 @@ function finish() {
     for (var k = 0; k < r.qs.length; k++) {
       var qd = document.createElement('div');
       qd.className = 'q';
-      qd.textContent = r.qs[k].q;
+      qd.textContent = qFor(r, k).q;
       d.appendChild(qd);
-      var an2 = r.qs[k].a || (k === 0 ? r.ba : r.aa);
+      var an2 = qFor(r, k).a || ansFor(r, k);
       if (an2) d.appendChild(ansBox(an2));
     }
     rev.appendChild(d);
   }
-  $('done').classList.remove('hidden');
+  $('done').classList.add('hidden');
+  $('fin').classList.remove('hidden');
   window.scrollTo(0, 0);
   celebrate();
+  setTimeout(function () {
+    $('fin').classList.add('hidden');
+    $('done').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }, 4200);
 }
 
 /* ---------- celebration ---------- */
