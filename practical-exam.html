@@ -483,11 +483,15 @@ function showQuestion() {
 }
 
 function nextQuestion() {
-  if (qi === 0) { qi = 1; showQuestion(); return; }
-  reveal();
+  showAnswer();
 }
 
-function reveal() {
+function nextStep() {
+  if (qi === 0) { qi = 1; showQuestion(); return; }
+  nextImage();
+}
+
+function showAnswer() {
   gen++;
   phase = 'a';
   closeZoom();
@@ -514,7 +518,7 @@ function reveal() {
   window.scrollTo(0, 0);
   var g = gen;
   clearTimeout(tmr);
-  tmr = setTimeout(function () { if (g === gen) nextImage(); }, A_SECONDS * 1000);
+  tmr = setTimeout(function () { if (g === gen) nextStep(); }, A_SECONDS * 1000);
 }
 
 function ansBox(text) {
@@ -701,8 +705,8 @@ $('qimg').addEventListener('click', function () { openZoom($('qimg').src); });
 
 $('skip').addEventListener('click', function () {
   clearTimeout(tmr);
-  if (phase === 'q') { reveal(); }
-  else if (phase === 'a') { nextImage(); }
+  if (phase === 'q') { showAnswer(); }
+  else if (phase === 'a') { nextStep(); }
 });
 </script>
 </body>
